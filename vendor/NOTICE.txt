@@ -1,0 +1,11 @@
+Pulso Web
+
+MediaPipe Tasks Vision 0.10.22-rc.20250304. Copyright Google LLC / The MediaPipe Authors.
+https://www.npmjs.com/package/@mediapipe/tasks-vision
+Face Detector, BlazeFace short-range, float16, versión 1.
+https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite
+Licencia Apache 2.0 incluida en LICENSE.txt.
+
+Tipografía Manrope, versión variable latina de Fontsource.
+https://fontsource.org/fonts/manrope
+SIL Open Font License 1.1 en Manrope.txt.
