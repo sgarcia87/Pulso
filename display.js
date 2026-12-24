@@ -54,8 +54,10 @@ function canvas(c){
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return {g,w,h}
 }
 // La máscara sigue los centros de muestreo. Nunca se pinta sobre la captura.
-const cheek=new Path2D('M-.94 -.18 C-.84 -.59 -.39 -.43 .04 -.58 C.49 -.72 .72 -1.08 .92 -.9 C1.1 -.59 .86 .37 .44 .81 C.19 1.09 -.13 .94 -.45 .64 C-.78 .33 -1.01 .12 -.94 -.18Z');
-const brow=new Path2D('M-.96 -.23 C-.84 -1.24 .84 -1.24 .96 -.23 C1.05 .22 .89 .92 .67 .85 C.33 .73 .22 .72 0 .87 C-.22 .72 -.33 .73 -.67 .85 C-.89 .92 -1.05 .22 -.96 -.23Z');
+const cheek=new Path2D('M-0.97 -0.05 C-0.89 -0.53 -0.42 -0.42 0.02 -0.56 C0.52 -0.72 0.8 -0.92 0.95 -0.68 C1.13 -0.39 0.77 0.36 0.38 0.68 C0.05 0.94 -0.34 0.82 -0.65 0.57 C-0.88 0.38 -1.03 0.17 -0.97 -0.05Z');
+const brow=new Path2D('M-0.98 0.02 C-0.96 -0.68 -0.58 -0.93 0 -0.93 C0.58 -0.93 0.96 -0.68 0.98 0.02 C1 0.59 0.78 0.79 0.48 0.73 C0.25 0.68 0.18 0.8 0 0.8 C-0.18 0.8 -0.25 0.68 -0.48 0.73 C-0.78 0.79 -1 0.59 -0.98 0.02Z');
+// La transición suave en el borde evita un contorno duro al subir el brillo.
+const feather=[.12,.32,.58,.84,1,1,.84,.58,.32,.12];
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 function faceMask(g,view,zones,valid,light,demo){
  const {X,Y,W,H}=view;
@@ -70,16 +72,21 @@ function faceMask(g,view,zones,valid,light,demo){
   const rx=r.rx*W*(forehead?(demo?1.53:1.64):1.43),ry=r.ry*H*(forehead?(demo?1.0:1.64):(demo?1.12:1.45));
   g.save();g.translate(X(r.x),Y(y));g.scale(mirror,1);g.rotate(angle);
   g.scale(i===0?-rx:rx,ry);
-  g.fillStyle=active?'#09eab2':'#c3d6d5';
-  for(let n=0;n<6;n++){
-   const k=1.09-n*.065;
-   g.save();g.scale(k,k);g.globalAlpha=active ? .054+.104*glow : .027;
+  g.fillStyle=active?'#ef2547':'#c3d6d5';
+  const opacity=active ? .049+.084*glow : .027;
+  for(let n=0;n<feather.length;n++){
+   const k=1.15-n*.062;
+   g.save();g.scale(k,k);g.globalAlpha=opacity*feather[n];
    g.fill(path);g.restore()
   }
   if(active){
-   const shine=g.createRadialGradient(0,-.12,0,0,0,1.04);
-   shine.addColorStop(0,'#caffea');shine.addColorStop(.52,'#60ffd1');shine.addColorStop(1,'#27ffbd00');
-   g.globalAlpha=.105+.62*glow;g.fillStyle=shine;g.fill(path)
+   // La luz cálida sigue el arco del pómulo y se funde con el rojo de fondo.
+   if(!forehead)g.rotate(-.27);
+   g.scale(forehead ? .97 : .91,forehead ? .81 : .69);
+   const shine=g.createRadialGradient(0,0,0,0,0,1);
+   shine.addColorStop(0,'#ff987d');shine.addColorStop(.38,'#ff5754');
+   shine.addColorStop(.72,'#ff304880');shine.addColorStop(1,'#ff304800');
+   g.globalAlpha=.16+.62*glow;g.fillStyle=shine;g.fillRect(-1,-1,2,2)
   }
   g.restore()
  }
