@@ -95,6 +95,67 @@ struct CameraLayout {
     }
 }
 
+// Coordenadas locales de las mejillas y la frente, con bordes difuminados.
+// La capa se refleja con la imagen y nunca forma parte del búfer de captura.
+private struct FaceMask: View {
+    let snap: Snapshot
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private static let cheek: Path = {
+        var p=Path()
+        p.move(to:CGPoint(x:-0.94,y:-0.18))
+        p.addCurve(to:CGPoint(x:0.04,y:-0.58),control1:CGPoint(x:-0.84,y:-0.59),control2:CGPoint(x:-0.39,y:-0.43))
+        p.addCurve(to:CGPoint(x:0.92,y:-0.9),control1:CGPoint(x:0.49,y:-0.72),control2:CGPoint(x:0.72,y:-1.08))
+        p.addCurve(to:CGPoint(x:0.44,y:0.81),control1:CGPoint(x:1.1,y:-0.59),control2:CGPoint(x:0.86,y:0.37))
+        p.addCurve(to:CGPoint(x:-0.45,y:0.64),control1:CGPoint(x:0.19,y:1.09),control2:CGPoint(x:-0.13,y:0.94))
+        p.addCurve(to:CGPoint(x:-0.94,y:-0.18),control1:CGPoint(x:-0.78,y:0.33),control2:CGPoint(x:-1.01,y:0.12))
+        p.closeSubpath()
+        return p
+    }()
+    private static let brow: Path = {
+        var p=Path()
+        p.move(to:CGPoint(x:-0.96,y:-0.23))
+        p.addCurve(to:CGPoint(x:0.96,y:-0.23),control1:CGPoint(x:-0.84,y:-1.24),control2:CGPoint(x:0.84,y:-1.24))
+        p.addCurve(to:CGPoint(x:0.67,y:0.85),control1:CGPoint(x:1.05,y:0.22),control2:CGPoint(x:0.89,y:0.92))
+        p.addCurve(to:CGPoint(x:0,y:0.87),control1:CGPoint(x:0.33,y:0.73),control2:CGPoint(x:0.22,y:0.72))
+        p.addCurve(to:CGPoint(x:-0.67,y:0.85),control1:CGPoint(x:-0.22,y:0.72),control2:CGPoint(x:-0.33,y:0.73))
+        p.addCurve(to:CGPoint(x:-0.96,y:-0.23),control1:CGPoint(x:-0.89,y:0.92),control2:CGPoint(x:-1.05,y:0.22))
+        p.closeSubpath()
+        return p
+    }()
+    var body: some View {
+        let zones=snap.zones, mask=(snap.reading?.mask ?? snap.mask) & snap.mask
+        let strength=reduceMotion || snap.reading == nil ? 0 : snap.beatLevel
+        Canvas { context,size in
+            guard zones.count==3 else { return }
+            let angle=atan2((zones[1].midY-zones[0].midY)*size.height,
+                            (zones[1].midX-zones[0].midX)*size.width)
+            for (i,r) in zones.enumerated() {
+                let active=mask & (1<<i) != 0
+                let glow=active ? strength : 0
+                let path=i==2 ? Self.brow : Self.cheek
+                var g=context
+                g.translateBy(x:r.midX*size.width,y:r.midY*size.height)
+                g.rotate(by:.radians(angle))
+                g.scaleBy(x:r.width*size.width*(i==2 ? 0.82 : i==0 ? -0.715 : 0.715),
+                          y:r.height*size.height*(i==2 ? 0.82 : 0.725))
+                let tint=active ? Color(0x09EAB2).opacity(0.054+0.104*glow) : Color(0xC3D6D5).opacity(0.027)
+                for n in 0..<6 {
+                    var layer=g
+                    let k=1.09-Double(n)*0.065
+                    layer.scaleBy(x:k,y:k)
+                    layer.fill(path,with:.color(tint))
+                }
+                if active {
+                    g.opacity=0.105+0.62*glow
+                    let shine=Gradient(colors:[Color(0xCAFFEA),Color(0x60FFD1),Color(0x27FFBD).opacity(0)])
+                    g.fill(path,with:.radialGradient(shine,center:CGPoint(x:0,y:-0.1),startRadius:0,endRadius:1.04))
+                }
+            }
+        }.allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
+
 struct CameraView: View {
     let snap: Snapshot
     let selecting:Bool
@@ -119,12 +180,8 @@ struct CameraView: View {
                             .overlay(RoundedRectangle(cornerRadius:6).stroke(Color(0x57CDFF),style:StrokeStyle(lineWidth:2,dash:snap.breath.rpm == nil ? [5,4] : [])))
                             .frame(width:area.width*w,height:area.height*h).position(x:area.midX*w,y:area.midY*h)
                     }
-                    ForEach(Array(snap.zones.enumerated()),id:\.offset) { index,r in
-                        let excluded = ((snap.reading?.mask ?? snap.mask) & UInt8(1<<index)) == 0
-                        Ellipse().stroke(.black.opacity(0.42),lineWidth:3.5)
-                            .overlay(Ellipse().stroke(excluded ? Color(0xD4D9DD) : snap.light ? Color.aqua : Color.orange,
-                                style:StrokeStyle(lineWidth:1.6,dash:excluded ? [3,3] : [])))
-                            .frame(width:r.width*w,height:r.height*h).position(x:r.midX*w,y:r.midY*h)
+                    if !choosingFace && snap.face && snap.zones.count==3 {
+                        FaceMask(snap:snap).frame(width:w,height:h)
                     }
                 }
                 .frame(width:w,height:h).scaleEffect(x:-1,y:1)

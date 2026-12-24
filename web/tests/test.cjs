@@ -143,3 +143,36 @@ test('Un detalle pequeño que se desplaza entre filas también cuenta como image
  }
  check.equal(clock.accepted,170)
 });
+test('La máscara responde a picos ópticos a varias cadencias, con POS y verde/rojo',()=>{
+ for(const fps of [12,15,25,30])for(const b of [44,59,72,96,115,157,175])for(const method of ['POS','GR']){
+  const light=new Optical.BeatLight();
+  let count=0;
+  for(let i=0;i<16*fps;i++){
+   const t=i/fps;
+   light.observe(frame(t,b),{b,method,ids:[0,1,2]});
+   check.ok(light.level>=0&&light.level<=1);
+   if(t>=1&&light.flash===t)count++
+  }
+  check.ok(Math.abs(count-b/4)<=1,method+' '+b+' ppm a '+fps+' fps, '+count+' picos en 15 s')
+ }
+});
+test('La máscara no late por las ppm guardadas ni tras una pausa o cambio de rostro',()=>{
+ const light=new Optical.BeatLight(),r={b:72,method:'POS',ids:[0,1,2]};
+ for(let i=0;i<100;i++)light.observe(frame(i/25,0),r);
+ check.equal(light.level,0);
+ check.equal(light.flash,-Infinity);
+ const p=new Optical.Pulse();
+ let flashes=0;
+ for(let i=0;i<25*26;i++){
+  const t=i/25;p.push(frame(t,72));
+  if(!p.live)check.equal(p.beat.level,0);
+  if(p.beat.flash===t){
+   flashes++;
+   if(flashes===5){
+    check.equal(p.beat.level,1);p.pause(t,'lost');check.equal(p.beat.level,0)
+   }
+  }
+ }
+ check.ok(flashes>=12&&flashes<=16);
+ p.reset();check.equal(p.beat.level,0);check.equal(p.beat.flash,-Infinity)
+});

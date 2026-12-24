@@ -29,3 +29,5 @@ swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,P
 swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,PulseVariation,Respiration,FaceSelection,Capture}.swift Tests/ContinuityTests.swift -o "$tmp/continuity"
 "$tmp/continuity"
 "$tmp/motion" --adaptive
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/Signal.swift Tests/BeatLightTests.swift -o "$tmp/beat"
+"$tmp/beat"

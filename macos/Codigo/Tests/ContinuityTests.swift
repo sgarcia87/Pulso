@@ -79,12 +79,16 @@ import CoreVideo
             for (fps,bpm,seed) in [(24,64,UInt32(3719)),(30,83,UInt32(919)),(25,109,UInt32(5641))] {
                 let scan=Acquisition()
                 var prior:Double?, consecutive=0
-                var started=false,tracking=true
+                var started=false,tracking=true,lit=false
                 for i in 0..<(fps*42) {
                     let t=Double(i)/Double(fps)
                     if event == .dropout && t>=18 && (i-18*fps)%(8*fps)<2 {continue}
                     let (f,blind)=render(p!,event,i,fps,bpm,seed)
                     let s=scan.ingest(p!,time:t,detect:{_ in blind ? []:[f]})
+                    if s.beatLevel>0 {
+                        if !s.face || !s.light || s.reading==nil || s.choosingFace { stale+=1 }
+                        lit=true
+                    }
                     if t>=18 {
                         if tracking && s.progress<0.01 {resets+=1}
                         tracking=s.progress>=1
@@ -102,7 +106,7 @@ import CoreVideo
                         if t>=30 && [.lost,.flat,.light,.swing,.different,.noise].contains(event) && s.reading != nil {stale+=1}
                     } else if let r=s.reading,abs(r.bpm-bpm)<=2 {started=true}
                 }
-                if started {initial+=1}
+                if started && lit {initial+=1}
             }
             var ok=initial==3 && stale==0
             switch event {

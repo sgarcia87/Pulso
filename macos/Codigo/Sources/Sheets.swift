@@ -7,7 +7,7 @@ struct HelpSheet: View {
             Text("Seguimiento continuo").font(.title.bold())
             item("sun.max","Encuadre","Usa luz suave de frente y deja visible la parte alta del pecho. La imagen mantiene el plano completo al elegir una cara o una zona de la ropa.")
             item("person.2","Varias caras","Haz clic en un recuadro. La marca verde sigue a la persona elegida aunque entre otra. Cambiar rostro inicia otra sesión. Mide solo con su permiso.")
-            item("chart.xyaxis.line","Pulso y evolución","La barra reúne 12 s de imagen. Después se comprueba la señal cada segundo. Si faltan las ppm, mira el aviso bajo tu cara y pulsa Copiar diagnóstico para obtener los datos técnicos.")
+            item("chart.xyaxis.line","Pulso y evolución","Tras 12 s de señal, las ppm se revisan cada segundo. La máscara verde se ilumina al detectar un pico óptico, con un pequeño retraso. Las zonas grises quedan fuera del cálculo.")
             item("waveform.path","Variabilidad del pulso (PRV)","Indica cuánto varían los intervalos entre pulsos ópticos consecutivos. Requiere 30 s de señal y unos 20 fotogramas por segundo. Puede faltar aunque veas las ppm.")
             item("lungs","Respiración por movimiento","Deja visible el pecho y espera de 20 a 30 s. Si falta señal, pulsa Elegir zona y haz clic en el borde de tu camiseta. Auto recupera la búsqueda automática.")
             item("viewfinder.circle","Si se pierde la señal","La cifra gris es la última lectura válida. Pulso vuelve a medir automáticamente. Si las caras se cruzan y la app lo pide, vuelve a elegir una.")

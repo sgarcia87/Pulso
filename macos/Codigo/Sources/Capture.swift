@@ -6,6 +6,7 @@ import Metal
 struct Snapshot {
     var image: CGImage?
     var zones: [CGRect] = []
+    var beatLevel = 0.0
     var chin: Double?
     var breath = BreathState()
     var variability: Int?
@@ -32,6 +33,7 @@ struct Snapshot {
 
 final class Acquisition {
     private var breathing = Breathing()
+    private var beat = BeatLight()
     func chooseBreathArea(_ point:CGPoint?) {
         breathing.target(point)
         state.breath=breathing.result
@@ -84,7 +86,7 @@ final class Acquisition {
         let maxGap=zip(frames,frames.dropFirst()).map{$1.time-$0.time}.max() ?? 0
         let bg=frames.filter{$0.background != nil}.count
         return """
-        Pulso 0.11 · \(outcome)
+        Pulso 0.12 · \(outcome)
         Última lectura del tramo\(age.isEmpty ? " pendiente":age)
         \(frames.count) muestras en 12 s · \(state.fps) fps · intervalo máximo \(Int((1000*maxGap).rounded())) ms
         Zonas útiles (mejillas y frente) \(usable.joined(separator:" / ")) · fondo \(100*bg/frames.count)%
@@ -99,6 +101,7 @@ final class Acquisition {
     var retainedFrames: Int { frames.count }
     var retainedVariationFrames: Int { variationFrames.count }
     private func reset(_ title: String, _ hint: String) {
+        beat=BeatLight(); state.beatLevel=0
         pausedAt=nil;brieflyMissing=false;state.tracking=false
         frames.removeAll(keepingCapacity:true)
         variationFrames.removeAll(keepingCapacity:true)
@@ -120,6 +123,9 @@ final class Acquisition {
     func ingest(_ pixel: CVPixelBuffer, time: Double,
                 detect: ((CVPixelBuffer) throws -> [Face])? = nil) -> Snapshot {
         process(pixel,time:time,detect:detect)
+        let current=state.face && state.light && state.steady && !state.choosingFace && frames.last?.time==time
+        beat.observe(current ? frames.last : nil,state.reading)
+        state.beatLevel=beat.level
         return state
     }
     private static func tintChanged(from a:Frame,to b:Frame) -> Bool {
@@ -255,7 +261,7 @@ final class Acquisition {
             }
             lightLevel=data.brightness
             reset(message,bright ? "Aparta la luz directa y usa luz suave de frente." : "Ilumina ambas mejillas y evita el contraluz.")
-            state.diagnostic="Pulso 0.11 · \(message) · \(state.mask.nonzeroBitCount)/3 zonas útiles · reflejos \(Int((data.highlights*100).rounded()))%"
+            state.diagnostic="Pulso 0.12 · \(message) · \(state.mask.nonzeroBitCount)/3 zonas útiles · reflejos \(Int((data.highlights*100).rounded()))%"
             return
         }
         if lightPause {

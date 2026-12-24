@@ -4,12 +4,12 @@ Lectura del pulso y respiración usando webcam.
 
 **[Abrir Pulso Web](https://sgarcia87.github.io/Pulso/)** · **[Descargar Pulso para Mac](https://github.com/sgarcia87/Pulso/raw/refs/heads/main/descargas/Pulso_Mac.zip)**
 
-Pulso estima las pulsaciones por minuto a partir de los pequeños cambios de color del rostro y sigue el movimiento del pecho para estimar la respiración. Las dos gráficas se actualizan en paralelo. El vídeo se procesa en tu dispositivo, sin grabarlo ni enviarlo a un servidor.
+Pulso estima las pulsaciones por minuto a partir de los pequeños cambios de color del rostro y sigue el movimiento del pecho para estimar la respiración. Las dos gráficas se actualizan en paralelo. Una máscara verde sobre las mejillas y la frente se ilumina con cada pico óptico detectado. Si la lectura se interrumpe, el brillo se detiene. El vídeo se procesa en tu dispositivo, sin grabarlo ni enviarlo a un servidor.
 
 | Versión | Para empezar |
 | --- | --- |
-| [Web 1.3](https://sgarcia87.github.io/Pulso/) | Abre la página en el navegador. Elige **Probar sin cámara** para explorar las gráficas con datos simulados. [Guía web](web/README.md) |
-| [Mac 0.11](https://github.com/sgarcia87/Pulso/raw/refs/heads/main/descargas/Pulso_Mac.zip) | Para Mac con chip de Apple y macOS 14 o posterior. Descomprime el ZIP y mueve `Pulso.app` a Aplicaciones. [Guía para Mac](macos/LEEME.txt) |
+| [Web 1.4](https://sgarcia87.github.io/Pulso/) | Abre la página en el navegador. Elige **Probar sin cámara** para explorar las gráficas con datos simulados. [Guía web](web/README.md) |
+| [Mac 0.12](https://github.com/sgarcia87/Pulso/raw/refs/heads/main/descargas/Pulso_Mac.zip) | Para Mac con chip de Apple y macOS 14 o posterior. Descomprime el ZIP y mueve `Pulso.app` a Aplicaciones. [Guía para Mac](macos/LEEME.txt) |
 
 La aplicación para Mac tiene firma local y carece de notarización de Apple. Si macOS bloquea la descarga, puedes [compilarla desde el código fuente](macos/TECNICA.md) o usar la versión web.
 
@@ -45,4 +45,4 @@ bash macos/Codigo/build.sh
 
 ## Verificar la descarga de Mac
 
-La huella SHA-256 de [Pulso_Mac.zip](descargas/Pulso_Mac.zip) para la versión 0.11 es `7a4bdb9f144c24948bfcb91bc00d7807bc473707f41b0369425e1b0da6590a14`. Para comprobarla, abre Terminal en la carpeta de la descarga y ejecuta `shasum -a 256 Pulso_Mac.zip`.
+La huella SHA-256 de [Pulso_Mac.zip](descargas/Pulso_Mac.zip) para la versión 0.12 es `578f516d23ed8517d326bd90706757120532082157cd780fc3bb57a49f37318e`. Para comprobarla, abre Terminal en la carpeta de la descarga y ejecuta `shasum -a 256 Pulso_Mac.zip`.

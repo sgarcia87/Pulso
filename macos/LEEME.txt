@@ -1,8 +1,8 @@
-PULSO 0.11
+PULSO 0.12
 Para Mac con chip de Apple y macOS 14 o posterior
 
 1. Abre «Pulso» desde el buscador de aplicaciones del Mac. Verás
-   «Versión 0.11» en la cabecera. La cámara empieza apagada.
+   «Versión 0.12» en la cabecera. La cámara empieza apagada.
    Si ya tienes la app actualizada, guarda el ZIP como copia de seguridad.
    Para instalarla en otro Mac, descomprime el ZIP y mueve «Pulso.app»
    a Aplicaciones. Mantén una sola copia descomprimida.
@@ -29,6 +29,14 @@ ENCUADRE DE LA CÁMARA
   y de la respiración siguen el movimiento sin desplazar el encuadre.
 • Para ajustar cuánto se ve de tu cara y de tu pecho, cambia la distancia
   a la cámara antes de empezar.
+
+MÁSCARA DE PULSO
+
+La máscara se ilumina al detectar un pico en la señal óptica de las zonas
+aceptadas. Verás un pequeño retraso mientras se confirma el pico. Si se
+interrumpe la lectura, el brillo se detiene. Con «Reducir movimiento» la
+máscara mantiene un color fijo. El efecto se dibuja sobre la vista previa
+y no modifica las muestras que se usan para estimar el pulso.
 
 SI APARECE «ÚLTIMA VÁLIDA»
 
@@ -76,8 +84,8 @@ ELEGIR UN ROSTRO
 MOVIMIENTO Y CALIDAD
 
 • Empieza de frente y con luz uniforme. Cuando veas las ppm, prueba a girar
-  un poco la cabeza o a cambiar suavemente de posición. Los tres óvalos
-  siguen el rostro. Un óvalo gris discontinuo indica una zona descartada.
+  un poco la cabeza o a cambiar suavemente de posición. La máscara verde
+  sigue las mejillas y la frente. Las zonas descartadas quedan en gris.
   El pulso puede seguir si las otras dos zonas coinciden.
 • En reposo, Pulso busca coincidencias entre zonas aunque la señal sea
   débil. A veces espera una segunda estimación para confirmar el resultado.

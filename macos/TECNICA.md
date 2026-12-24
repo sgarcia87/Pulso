@@ -1,6 +1,12 @@
-# Pulso 0.11
+# Pulso 0.12
 
-Pulso sigue estimando las ppm una vez por segundo, con una primera ventana de 12 segundos. La versión 0.11 conserva la recuperación de señal y muestra el encuadre completo de la cámara. Cuando faltan datos suficientes, mantiene la última cifra en gris con su antigüedad. Solo las lecturas aceptadas pasan al historial.
+Pulso sigue estimando las ppm una vez por segundo, con una primera ventana de 12 segundos. La versión 0.12 conserva la recuperación de señal y muestra el encuadre completo de la cámara. Cuando faltan datos suficientes, mantiene la última cifra en gris con su antigüedad. Solo las lecturas aceptadas pasan al historial.
+
+## Máscara de pulso
+
+La máscara se dibuja en una capa sobre la imagen. Se orienta con la línea entre las mejillas y usa los centros de las zonas de muestreo. Las regiones grises se excluyen del brillo. Con la opción de accesibilidad «Reducir movimiento» el color es estático.
+
+Con una lectura vigente, `BeatLight` procesa las muestras de las regiones aceptadas. Elimina la tendencia de los cocientes de color y suaviza la señal en función de la cadencia de la cámara. Un valle seguido de una cresta y un descenso suficiente produce un destello. Las ppm ajustan el suavizado y el tiempo mínimo entre picos. No generan pulsos por temporizador. El filtrado introduce un pequeño retraso y puede omitir picos o responder al movimiento. El efecto es visual y no interviene en la estimación ni en el historial.
 
 ## Continuidad y encuadre
 
@@ -106,7 +112,8 @@ La última orden crea la aplicación en la carpeta dist con firma local. Para co
 | Selección de rostro | 32 | Grupos, orden de detección, pérdida, cruces, cambio de persona y zonas de ropa |
 | Exposición | 15 | Reflejos, saturación, destellos, canales de color, ruido, movimiento, diagnóstico y fondo |
 | Continuidad | 20 | Cortes tras una medición estable, cambios de iluminación, señal débil, recuperación y controles sin señal |
-| **Total** | **507** | **Pruebas de software** |
+| Iluminación de la máscara | 61 | Ritmos de 44 a 175 ppm, cadencias de 12 a 30 fps, dos métodos de color, señal plana, zonas descartadas y cortes |
+| **Total** | **568** | **Pruebas de software** |
 
 ### Comparación de los cortes tras la primera lectura
 

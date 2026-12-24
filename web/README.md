@@ -1,4 +1,4 @@
-# Pulso Web 1.3
+# Pulso Web 1.4
 
 Monitor experimental de uso personal. Puede equivocarse o quedarse sin señal. No se ha validado con un dispositivo de referencia ni con cámaras de todos los sistemas. No se debe usar para diagnóstico, para evaluar a terceros ni para tomar decisiones médicas.
 
@@ -13,6 +13,12 @@ Monitor experimental de uso personal. Puede equivocarse o quedarse sin señal. N
 7. Mientras mides, deja la página visible. Al ocultarla o pulsar Detener se apaga la cámara. El historial conserva en memoria las lecturas aceptadas de cada sesión. Exporta el CSV antes de recargar o cerrar. Las pérdidas de señal dejan huecos y las simulaciones quedan excluidas. El CSV usa punto y coma y fechas en UTC.
 
 En «Probar sin cámara», elige uno de los dos rostros. Las señales artificiales tienen frecuencias centrales de 72 y 96 ppm, con respiraciones a 15 y 18 por minuto. Los dibujos son esquemáticos y la selección se simula. El cálculo de las cifras sí usa muestras y movimientos generados. Una prueba sintética no mide la precisión en personas.
+
+## Máscara de pulso
+
+Al elegir un rostro verás una máscara translúcida en las mejillas y la frente. Cuando hay una lectura en directo, las zonas aceptadas se iluminan al detectar un pico óptico y recuperan su tono de base. La confirmación del pico introduce un pequeño retraso y el movimiento puede alterar la señal. El efecto se detiene con «Última válida» y no influye en el cálculo de las ppm.
+
+Para ocultar las marcas, abre **Ajustes de cámara** y desactiva **Mostrar las zonas de medición**. Si el navegador comunica que prefieres reducir el movimiento, la máscara conserva un tono fijo.
 
 ## Recuperación de la cámara
 

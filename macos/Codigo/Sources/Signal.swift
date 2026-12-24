@@ -574,3 +574,61 @@ enum Pulse {
                                   mask:selected,recent:short,needsConfirmation:confirm,overlap:overlap,contrast:contrast))
     }
 }
+
+// Capa visual separada del cálculo de las ppm y de la PRV. No extrapola pulsos.
+struct BeatLight {
+    private var mask: UInt8 = 0
+    private var contrast = false
+    private var start = 0.0, last = 0.0, changed = 0.0
+    private var a = 0.0, c = 0.0, baseA = 0.0, baseC = 0.0
+    private var powerA = 0.0, powerB = 0.0, energy = 0.0
+    private var fast = 0.0, smooth = 0.0, crest = 0.0
+    private var armed = false
+    private(set) var flash = -Double.infinity
+    private(set) var level = 0.0
+
+    mutating func observe(_ frame: Frame?, _ reading: Reading?) {
+        guard let f=frame, let r=reading, r.mask.nonzeroBitCount >= 2,
+              f.mask & r.mask == r.mask, Pulse.band.contains(r.bpm) else {
+            self=BeatLight(); return
+        }
+        let rgb=Pulse.composite(f.colors,mask:r.mask)
+        guard min(rgb.x,rgb.y,rgb.z)>1 else { self=BeatLight(); return }
+        let x=log(rgb.y/rgb.z), y=log(rgb.y/rgb.x)
+        let dt=f.time-last, period=60/Double(r.bpm)
+        if mask != r.mask || contrast != r.contrast || dt<=0 || dt>0.16 ||
+            abs(x-a)>0.04 || abs(y-c)>0.032 {
+            self=BeatLight()
+            mask=r.mask; contrast=r.contrast; start=f.time; last=f.time; changed=f.time
+            baseA=x; a=x; baseC=y; c=y
+            return
+        }
+        let fresh=x != a || y != c
+        if fresh { changed=f.time }
+        if f.time-changed>0.16 { self=BeatLight(); return }
+        last=f.time; a=x; c=y
+        func weight(_ k:Double) -> Double { 1-exp(-dt/(period*k)) }
+        let u=x-baseA, v=y-baseC, w=2*v-u
+        baseA += weight(0.36)*u; baseC += weight(0.36)*v
+        let slow=weight(0.85)
+        powerA += slow*(u*u-powerA); powerB += slow*(w*w-powerB)
+        let gain=min(8,sqrt(powerA/max(1e-14,powerB)))
+        let value=contrast ? v : u+gain*w
+        let k=weight(0.057)
+        fast += k*(value-fast); smooth += k*(fast-smooth)
+        energy += slow*(smooth*smooth-energy)
+        let scale=max(0.000065,sqrt(energy))
+        // Validar el descenso antes de rearmar, incluso si un solo cuadro
+        // cruza la cresta y llega al valle siguiente.
+        if armed {
+            crest=max(crest,smooth)
+            if fresh && crest>0.62*scale && crest-smooth>0.105*scale {
+                if f.time-start>0.28*period && f.time-flash>0.62*period { flash=f.time }
+                armed=false
+            }
+        }
+        if smooth < -0.32*scale { armed=true; crest=0 }
+        let progress=max(0,min(1,(f.time-flash-0.055)/min(0.43,0.69*period)))
+        level=(1-progress)*(1-progress)*(1+2*progress)
+    }
+}
