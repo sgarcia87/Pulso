@@ -53,6 +53,39 @@ function canvas(c){
  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);return {g,w,h}
 }
+// La máscara sigue los centros de muestreo. Nunca se pinta sobre la captura.
+const cheek=new Path2D('M-.94 -.18 C-.84 -.59 -.39 -.43 .04 -.58 C.49 -.72 .72 -1.08 .92 -.9 C1.1 -.59 .86 .37 .44 .81 C.19 1.09 -.13 .94 -.45 .64 C-.78 .33 -1.01 .12 -.94 -.18Z');
+const brow=new Path2D('M-.96 -.23 C-.84 -1.24 .84 -1.24 .96 -.23 C1.05 .22 .89 .92 .67 .85 C.33 .73 .22 .72 0 .87 C-.22 .72 -.33 .73 -.67 .85 C-.89 .92 -1.05 .22 -.96 -.23Z');
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function faceMask(g,view,zones,valid,light,demo){
+ const {X,Y,W,H}=view;
+ const angle=Math.atan2((zones[1].y-zones[0].y)*H,(zones[1].x-zones[0].x)*W);
+ const mirror=X(1)<X(0)?-1:1;
+ g.save();g.shadowBlur=0;g.shadowColor='transparent';
+ for(const [i,r] of zones.entries()){
+  const forehead=i===2,path=forehead?brow:cheek;
+  const active=valid.includes(i),glow=active&&!reduceMotion.matches?light:0;
+  // El dibujo de la prueba tiene el pelo y los ojos a otra altura.
+  const y=demo?(forehead?92:119)/270:r.y;
+  const rx=r.rx*W*(forehead?(demo?1.53:1.64):1.43),ry=r.ry*H*(forehead?(demo?1.0:1.64):(demo?1.12:1.45));
+  g.save();g.translate(X(r.x),Y(y));g.scale(mirror,1);g.rotate(angle);
+  g.scale(i===0?-rx:rx,ry);
+  g.fillStyle=active?'#09eab2':'#c3d6d5';
+  for(let n=0;n<6;n++){
+   const k=1.09-n*.065;
+   g.save();g.scale(k,k);g.globalAlpha=active ? .054+.104*glow : .027;
+   g.fill(path);g.restore()
+  }
+  if(active){
+   const shine=g.createRadialGradient(0,-.12,0,0,0,1.04);
+   shine.addColorStop(0,'#caffea');shine.addColorStop(.52,'#60ffd1');shine.addColorStop(1,'#27ffbd00');
+   g.globalAlpha=.105+.62*glow;g.fillStyle=shine;g.fill(path)
+  }
+  g.restore()
+ }
+ g.restore()
+}
+
 function waveform(a,live){
  const o=canvas($('signal'));if(!o)return;
  const {g,w,h}=o,amp=Optical.rms(a);
@@ -126,6 +159,6 @@ function trend(rows,now,range){
  };
  $('trend').onpointerleave=()=>$('tool').hidden=true
 }
-root.View={$,icon,portrait,canvas,waveform,breathPlot,trend,clock};
+root.View={faceMask,$,icon,portrait,canvas,waveform,breathPlot,trend,clock};
 })(globalThis);
 

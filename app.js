@@ -133,8 +133,8 @@ function paint(){
    const u=x+i*a,v=y+j*b;
    g.beginPath();g.moveTo(u+(1-2*i)*a*.18,v);g.lineTo(u,v);g.lineTo(u,v+(1-2*j)*b*.15);g.stroke()
   }
-  g.lineWidth=1.15;g.fillStyle='#56eac22a';
-  for(let r of regions(face)){g.beginPath();g.ellipse(X(r.x),Y(r.y),W*r.rx,H*r.ry,0,0,2*Math.PI);g.fill();g.stroke()}
+  const valid=pulse.live?.ids??Optical.axes;
+  View.faceMask(g,view,regions(face),valid,pulse.live?pulse.beat.level:0,!!simulation);
   const r=breath.area;
   if(r){g.strokeStyle='#8cd3ff';g.setLineDash([6,3]);g.lineWidth=1.6;g.strokeRect(x0(r),Y(r.y),W*r.w,H*r.h)}
   g.restore()
@@ -216,7 +216,7 @@ function analyze(t,media){
   if(!session.demo&&!session.rows.length)history.unshift(session);
   session.rows.push({t:session.elapsed,b:read.b,prv:pulse.prv,rpm:breath.rpm,zones:read.ids.length,method:read.method,window:read.secs,fps:Math.round(read.fps*10)/10})
  }
- if(t-previousDraw>.075||read){
+ if(t-previousDraw>(pulse.beat.level>0 ? .032 : .075)||read){
   previousDraw=t;if(demo)simulation.paint(frame,$('portrait'),media);
   paint()
  }
@@ -352,7 +352,7 @@ async function compatibility(){
 }
 function settings(){
  modal('Ajustes de cámara','<label for="facing">Cámara preferida</label><select id="facing"><option value="user">Frontal o webcam</option><option value="environment">Trasera</option></select>'+
- '<label><input id="mark" type="checkbox"> Mostrar las zonas de medición</label><p>El verde marca las mejillas y la frente. El azul señala la zona de respiración. La cámara mantiene el encuadre completo.</p>'+
+ '<label><input id="mark" type="checkbox"> Mostrar las zonas de medición</label><p>La máscara verde se ilumina con los picos de la señal óptica. Las zonas descartadas quedan en gris. El azul señala la zona de respiración. La cámara mantiene el encuadre completo.</p>'+
  '<p>Al cambiar de cámara se inicia otra sesión. Las lecturas anteriores quedan en el historial de esta pestaña.</p><button id="apply" class="primary">Guardar ajustes</button><div class="row"><button id="checkBrowser" class="normal">Comprobar compatibilidad</button></div><p id="compatibility" role="status">Esta prueba no enciende la cámara.</p>');
  $('checkBrowser').onclick=compatibility;
  $('facing').value=front?'user':'environment';$('mark').checked=mark;
@@ -366,7 +366,7 @@ function help(){
  modal('Cómo usar Pulso',
  '<h3>1. Prepara la imagen</h3><p>Apoya el dispositivo, ilumina la cara de frente con luz uniforme y deja que se vean los hombros y el pecho. Evita reflejos directos y filtros de vídeo.</p>'+
  '<h3>2. Elige el rostro</h3><p>Si hay varias caras, toca la tuya. El seguimiento usa posición y movimiento. Si hay un cruce o se pierde el rostro, vuelve a seleccionarlo. Cada cambio inicia una sesión independiente.</p>'+
- '<h3>3. Lee las ppm</h3><p>Los pequeños cambios de color en la piel permiten estimar el pulso. La primera lectura necesita unos 13 segundos de señal estable. Si la imagen se detiene, se intenta recuperar la misma cámara. Tras un corte puede ser necesario volver a elegir el rostro. Después se revisa cada segundo. «Última válida» indica el tiempo desde la última lectura aceptada. Los huecos en la gráfica son periodos sin lectura.</p>'+
+ '<h3>3. Lee las ppm</h3><p>Los pequeños cambios de color en la piel permiten estimar el pulso. La primera lectura necesita unos 13 segundos de señal estable. Si la imagen se detiene, se intenta recuperar la misma cámara. Tras un corte puede ser necesario volver a elegir el rostro. Después se revisa cada segundo. La máscara se ilumina al detectar un pico en la señal óptica, con un pequeño retraso. «Última válida» indica el tiempo desde la última lectura aceptada. Los huecos en la gráfica son periodos sin lectura.</p>'+
  '<h3>Respiración</h3><p>La línea azul muestra el movimiento vertical de la zona observada durante los últimos 12 segundos. También puede moverse por otras causas. La cifra de respiraciones por minuto requiere al menos 20 segundos de movimiento regular. Si no aparece, pulsa «Elegir zona» y toca un cuello, una costura o un dibujo que se mueva al respirar.</p>'+
  '<h3>Privacidad y límites</h3><p>Uso personal y orientativo. Los movimientos, la iluminación y la cámara pueden alterar las cifras. No uses estos resultados para decisiones médicas ni para juzgar a otras personas.</p>'+
  '<p>El vídeo se analiza en tu dispositivo, sin grabar ni subir imágenes. Al ocultar la pestaña se detiene la cámara. El historial se pierde al recargar o cerrar la página. Puedes exportarlo antes en CSV.</p>')
@@ -390,7 +390,7 @@ function showHistory(){
 }
 function diagnostic(){
  const track=stream?.getVideoTracks()[0];
- return ['Pulso web 1.3',simulation?'simulación':'cámara',frame.width+'×'+frame.height,Math.round(pulse.fps)+' fps',
+ return ['Pulso web 1.4',simulation?'simulación':'cámara',frame.width+'×'+frame.height,Math.round(pulse.fps)+' fps',
  'vídeo '+video.videoWidth+'×'+video.videoHeight,'estado '+video.readyState+(video.paused?' pausado':''),track?.muted?'pista sin datos':track?.readyState||'prueba',
  'cuadros '+(frameClock?.accepted||0),'repetidos '+(frameClock?.duplicates||0),'reloj local '+(frameClock?.retimed||0),
  'sondeos '+(pump?.fallback||0),'recuperaciones '+repairs,'detector '+(slowDetection?'ligero':'normal'),lastError||'',

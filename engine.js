@@ -247,16 +247,72 @@ function variability(frames,r){
  const v=measure(average(s,ids));
  return v!=null&&ids.map(k=>measure(s.map(f=>f.c[k]))).filter(y=>y!=null&&Math.abs(y-v)<=Math.max(14,.4*v)).length>=2?Math.round(v):null
 }
+// Indicador visual independiente de las ppm y de la PRV. Usa muestras nuevas,
+// sin los bordes recortados de la curva de previsualización.
+class BeatLight{
+ constructor(){this.clear()}
+ clear(){
+  this.key=null;this.last=null;this.flash=-Infinity;this.level=0;
+  this.powerA=this.powerB=this.energy=this.fast=this.smooth=this.crest=0;
+  this.armed=false
+ }
+ observe(f,reading){
+  if(!reading||!f){this.clear();return}
+  const {ids,b,method}=reading,t=f.t;
+  if(ids.length<2||ids.some(i=>!f.c[i])){this.clear();return}
+  const [r,g,z]=axes.map(j=>mean(ids.map(i=>f.c[i][j])));
+  if(!(Math.min(r,g,z)>1&&b>=42&&b<=180)){this.clear();return}
+  const a=Math.log(g/z),c=Math.log(g/r),key=ids.join('')+method;
+  const dt=t-this.last,period=60/b;
+  if(this.key!==key||dt<=0||dt>.16||Math.abs(a-this.a)>.04||Math.abs(c-this.c)>.032){
+   this.clear();this.key=key;this.start=this.changed=this.last=t;
+   this.baseA=this.a=a;this.baseC=this.c=c;return
+  }
+  const fresh=a!==this.a||c!==this.c;
+  if(fresh)this.changed=t;
+  if(t-this.changed>.16){this.clear();return}
+  this.last=t;this.a=a;this.c=c;
+  const weight=k=>1-Math.exp(-dt/(period*k));
+  const A=a-this.baseA,C=c-this.baseC,B=2*C-A;
+  this.baseA+=weight(.36)*A;this.baseC+=weight(.36)*C;
+  const slow=weight(.85);
+  this.powerA+=slow*(A*A-this.powerA);this.powerB+=slow*(B*B-this.powerB);
+  const gain=Math.min(8,Math.sqrt(this.powerA/Math.max(1e-14,this.powerB)));
+  const value=method==='GR'?C:A+gain*B;
+  const k=weight(.057);
+  this.fast+=k*(value-this.fast);this.smooth+=k*(this.fast-this.smooth);
+  this.energy+=slow*(this.smooth*this.smooth-this.energy);
+  const scale=Math.max(.000065,Math.sqrt(this.energy));
+  // Un valle arma el detector. Una caída tras la cresta confirma el pico.
+  if(this.armed){
+   this.crest=Math.max(this.crest,this.smooth);
+   if(fresh&&this.crest>.62*scale&&this.crest-this.smooth>.105*scale){
+    if(t-this.start>.28*period&&t-this.flash>.62*period)this.flash=t;
+    this.armed=false
+   }
+  }
+  if(this.smooth<-.32*scale){this.armed=true;this.crest=0}
+  const u=clamp((t-this.flash-.055)/Math.min(.43,.69*period),0,1);
+  this.level=(1-u)*(1-u)*(1+2*u)
+ }
+}
+
 class Pulse {
- constructor(){this.reset()}
+ constructor(){this.beat=new BeatLight();this.reset()}
  reset(err='face'){
+  this.beat.clear()
   this.rows=[];this.err=err;this.live=null;this.prv=null;this.span=0;this.next=null;this.prior=null;this.pending=null;this.last=null;this.light=null;this.fps=0;this.log=[];this.wave=[];this.waveAt=-1;this.began=null;
  }
  pause(t,err,hard=false){
   if(hard||!this.rows.length||t-this.rows.at(-1).t>.20)this.reset(err);
-  this.live=null;this.prv=null;this.err=err;
+  this.live=null;this.prv=null;this.err=err;this.beat.clear();
  }
  push(f){
+  const result=this.measure(f);
+  this.beat.observe(f,this.live);
+  return result
+ }
+ measure(f){
   const t=f.t,last=this.rows.at(-1);
   if(last&&(t<=last.t||t-last.t>.30))this.reset('fps');
   if(f.c.filter(Boolean).length<2||f.light<36||f.light>231||
@@ -295,6 +351,6 @@ class Pulse {
   return {...q,t,fps:this.fps}
  }
 }
-root.Optical={Pulse,assess,variability,trace,spectrum,interpolate,issues,axes,clamp,mean,rms,med,mix,tau};
+root.Optical={Pulse,BeatLight,assess,variability,trace,spectrum,interpolate,issues,axes,clamp,mean,rms,med,mix,tau};
 })(globalThis);
 
