@@ -32,7 +32,7 @@ struct Header: View {
                 .foregroundStyle(Color.aqua).frame(width:40,height:40)
                 .background(Color.ink,in:RoundedRectangle(cornerRadius:13))
             Text("Pulso").font(.system(size:25,weight:.bold,design:.rounded))
-            Text("Versión 0.12").font(.system(size:15,weight:.medium)).foregroundStyle(Color.muted)
+            Text("Versión 0.13").font(.system(size:15,weight:.medium)).foregroundStyle(Color.muted)
                 .padding(.leading,11).overlay(alignment:.leading){Rectangle().fill(Color.border).frame(width:1,height:19)}
             Spacer()
             Button { model.toggleMini() } label: {

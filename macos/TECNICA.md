@@ -1,10 +1,10 @@
-# Pulso 0.12
+# Pulso 0.13
 
-Pulso sigue estimando las ppm una vez por segundo, con una primera ventana de 12 segundos. La versión 0.12 conserva la recuperación de señal y muestra el encuadre completo de la cámara. Cuando faltan datos suficientes, mantiene la última cifra en gris con su antigüedad. Solo las lecturas aceptadas pasan al historial.
+Pulso sigue estimando las ppm una vez por segundo, con una primera ventana de 12 segundos. La versión 0.13 conserva la recuperación de señal y muestra el encuadre completo de la cámara. Cuando faltan datos suficientes, mantiene la última cifra en gris con su antigüedad. Solo las lecturas aceptadas pasan al historial.
 
 ## Máscara de pulso
 
-La máscara se dibuja en una capa sobre la imagen. Se orienta con la línea entre las mejillas y usa los centros de las zonas de muestreo. Las regiones grises se excluyen del brillo. Con la opción de accesibilidad «Reducir movimiento» el color es estático.
+La máscara se dibuja en una capa sobre la imagen. El tono rojo coral se difumina hacia los bordes y se ilumina en el centro de cada zona. Se orienta con la línea entre las mejillas y usa los centros de las zonas de muestreo. Las regiones grises se excluyen del brillo. Con la opción de accesibilidad «Reducir movimiento» el color es estático.
 
 Con una lectura vigente, `BeatLight` procesa las muestras de las regiones aceptadas. Elimina la tendencia de los cocientes de color y suaviza la señal en función de la cadencia de la cámara. Un valle seguido de una cresta y un descenso suficiente produce un destello. Las ppm ajustan el suavizado y el tiempo mínimo entre picos. No generan pulsos por temporizador. El filtrado introduce un pequeño retraso y puede omitir picos o responder al movimiento. El efecto es visual y no interviene en la estimación ni en el historial.
 

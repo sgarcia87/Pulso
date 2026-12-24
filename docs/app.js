@@ -352,7 +352,7 @@ async function compatibility(){
 }
 function settings(){
  modal('Ajustes de cámara','<label for="facing">Cámara preferida</label><select id="facing"><option value="user">Frontal o webcam</option><option value="environment">Trasera</option></select>'+
- '<label><input id="mark" type="checkbox"> Mostrar las zonas de medición</label><p>La máscara verde se ilumina con los picos de la señal óptica. Las zonas descartadas quedan en gris. El azul señala la zona de respiración. La cámara mantiene el encuadre completo.</p>'+
+ '<label><input id="mark" type="checkbox"> Mostrar las zonas de medición</label><p>La máscara de color rojo coral se ilumina con los picos de la señal óptica. Las zonas descartadas quedan en gris. El azul señala la zona de respiración. La cámara mantiene el encuadre completo.</p>'+
  '<p>Al cambiar de cámara se inicia otra sesión. Las lecturas anteriores quedan en el historial de esta pestaña.</p><button id="apply" class="primary">Guardar ajustes</button><div class="row"><button id="checkBrowser" class="normal">Comprobar compatibilidad</button></div><p id="compatibility" role="status">Esta prueba no enciende la cámara.</p>');
  $('checkBrowser').onclick=compatibility;
  $('facing').value=front?'user':'environment';$('mark').checked=mark;
@@ -390,7 +390,7 @@ function showHistory(){
 }
 function diagnostic(){
  const track=stream?.getVideoTracks()[0];
- return ['Pulso web 1.4',simulation?'simulación':'cámara',frame.width+'×'+frame.height,Math.round(pulse.fps)+' fps',
+ return ['Pulso web 1.5',simulation?'simulación':'cámara',frame.width+'×'+frame.height,Math.round(pulse.fps)+' fps',
  'vídeo '+video.videoWidth+'×'+video.videoHeight,'estado '+video.readyState+(video.paused?' pausado':''),track?.muted?'pista sin datos':track?.readyState||'prueba',
  'cuadros '+(frameClock?.accepted||0),'repetidos '+(frameClock?.duplicates||0),'reloj local '+(frameClock?.retimed||0),
  'sondeos '+(pump?.fallback||0),'recuperaciones '+repairs,'detector '+(slowDetection?'ligero':'normal'),lastError||'',

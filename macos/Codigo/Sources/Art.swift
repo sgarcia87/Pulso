@@ -102,26 +102,34 @@ private struct FaceMask: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let cheek: Path = {
         var p=Path()
-        p.move(to:CGPoint(x:-0.94,y:-0.18))
-        p.addCurve(to:CGPoint(x:0.04,y:-0.58),control1:CGPoint(x:-0.84,y:-0.59),control2:CGPoint(x:-0.39,y:-0.43))
-        p.addCurve(to:CGPoint(x:0.92,y:-0.9),control1:CGPoint(x:0.49,y:-0.72),control2:CGPoint(x:0.72,y:-1.08))
-        p.addCurve(to:CGPoint(x:0.44,y:0.81),control1:CGPoint(x:1.1,y:-0.59),control2:CGPoint(x:0.86,y:0.37))
-        p.addCurve(to:CGPoint(x:-0.45,y:0.64),control1:CGPoint(x:0.19,y:1.09),control2:CGPoint(x:-0.13,y:0.94))
-        p.addCurve(to:CGPoint(x:-0.94,y:-0.18),control1:CGPoint(x:-0.78,y:0.33),control2:CGPoint(x:-1.01,y:0.12))
+        p.move(to:CGPoint(x:-0.97,y:-0.05))
+        p.addCurve(to:CGPoint(x:0.02,y:-0.56),control1:CGPoint(x:-0.89,y:-0.53),control2:CGPoint(x:-0.42,y:-0.42))
+        p.addCurve(to:CGPoint(x:0.95,y:-0.68),control1:CGPoint(x:0.52,y:-0.72),control2:CGPoint(x:0.8,y:-0.92))
+        p.addCurve(to:CGPoint(x:0.38,y:0.68),control1:CGPoint(x:1.13,y:-0.39),control2:CGPoint(x:0.77,y:0.36))
+        p.addCurve(to:CGPoint(x:-0.65,y:0.57),control1:CGPoint(x:0.05,y:0.94),control2:CGPoint(x:-0.34,y:0.82))
+        p.addCurve(to:CGPoint(x:-0.97,y:-0.05),control1:CGPoint(x:-0.88,y:0.38),control2:CGPoint(x:-1.03,y:0.17))
         p.closeSubpath()
         return p
     }()
     private static let brow: Path = {
         var p=Path()
-        p.move(to:CGPoint(x:-0.96,y:-0.23))
-        p.addCurve(to:CGPoint(x:0.96,y:-0.23),control1:CGPoint(x:-0.84,y:-1.24),control2:CGPoint(x:0.84,y:-1.24))
-        p.addCurve(to:CGPoint(x:0.67,y:0.85),control1:CGPoint(x:1.05,y:0.22),control2:CGPoint(x:0.89,y:0.92))
-        p.addCurve(to:CGPoint(x:0,y:0.87),control1:CGPoint(x:0.33,y:0.73),control2:CGPoint(x:0.22,y:0.72))
-        p.addCurve(to:CGPoint(x:-0.67,y:0.85),control1:CGPoint(x:-0.22,y:0.72),control2:CGPoint(x:-0.33,y:0.73))
-        p.addCurve(to:CGPoint(x:-0.96,y:-0.23),control1:CGPoint(x:-0.89,y:0.92),control2:CGPoint(x:-1.05,y:0.22))
+        p.move(to:CGPoint(x:-0.98,y:0.02))
+        p.addCurve(to:CGPoint(x:0,y:-0.93),control1:CGPoint(x:-0.96,y:-0.68),control2:CGPoint(x:-0.58,y:-0.93))
+        p.addCurve(to:CGPoint(x:0.98,y:0.02),control1:CGPoint(x:0.58,y:-0.93),control2:CGPoint(x:0.96,y:-0.68))
+        p.addCurve(to:CGPoint(x:0.48,y:0.73),control1:CGPoint(x:1,y:0.59),control2:CGPoint(x:0.78,y:0.79))
+        p.addCurve(to:CGPoint(x:0,y:0.8),control1:CGPoint(x:0.25,y:0.68),control2:CGPoint(x:0.18,y:0.8))
+        p.addCurve(to:CGPoint(x:-0.48,y:0.73),control1:CGPoint(x:-0.18,y:0.8),control2:CGPoint(x:-0.25,y:0.68))
+        p.addCurve(to:CGPoint(x:-0.98,y:0.02),control1:CGPoint(x:-0.78,y:0.79),control2:CGPoint(x:-1,y:0.59))
         p.closeSubpath()
         return p
     }()
+    private static let feather=[0.12,0.32,0.58,0.84,1,1,0.84,0.58,0.32,0.12]
+    private static let shine=Gradient(stops:[
+        .init(color:Color(0xFF987D),location:0),
+        .init(color:Color(0xFF5754),location:0.38),
+        .init(color:Color(0xFF3048).opacity(0.5),location:0.72),
+        .init(color:Color(0xFF3048).opacity(0),location:1)
+    ])
     var body: some View {
         let zones=snap.zones, mask=(snap.reading?.mask ?? snap.mask) & snap.mask
         let strength=reduceMotion || snap.reading == nil ? 0 : snap.beatLevel
@@ -138,17 +146,21 @@ private struct FaceMask: View {
                 g.rotate(by:.radians(angle))
                 g.scaleBy(x:r.width*size.width*(i==2 ? 0.82 : i==0 ? -0.715 : 0.715),
                           y:r.height*size.height*(i==2 ? 0.82 : 0.725))
-                let tint=active ? Color(0x09EAB2).opacity(0.054+0.104*glow) : Color(0xC3D6D5).opacity(0.027)
-                for n in 0..<6 {
+                let tint=active ? Color(0xEF2547) : Color(0xC3D6D5)
+                let opacity=active ? 0.049+0.084*glow : 0.027
+                for (n,weight) in Self.feather.enumerated() {
                     var layer=g
-                    let k=1.09-Double(n)*0.065
+                    let k=1.15-Double(n)*0.062
                     layer.scaleBy(x:k,y:k)
+                    layer.opacity=opacity*weight
                     layer.fill(path,with:.color(tint))
                 }
                 if active {
-                    g.opacity=0.105+0.62*glow
-                    let shine=Gradient(colors:[Color(0xCAFFEA),Color(0x60FFD1),Color(0x27FFBD).opacity(0)])
-                    g.fill(path,with:.radialGradient(shine,center:CGPoint(x:0,y:-0.1),startRadius:0,endRadius:1.04))
+                    if i != 2 { g.rotate(by:.radians(-0.27)) }
+                    g.scaleBy(x:i==2 ? 0.97 : 0.91,y:i==2 ? 0.81 : 0.69)
+                    g.opacity=0.16+0.62*glow
+                    let box=Path(CGRect(x:-1,y:-1,width:2,height:2))
+                    g.fill(box,with:.radialGradient(Self.shine,center:.zero,startRadius:0,endRadius:1))
                 }
             }
         }.allowsHitTesting(false).accessibilityHidden(true)

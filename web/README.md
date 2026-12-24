@@ -1,4 +1,4 @@
-# Pulso Web 1.4
+# Pulso Web 1.5
 
 Monitor experimental de uso personal. Puede equivocarse o quedarse sin señal. No se ha validado con un dispositivo de referencia ni con cámaras de todos los sistemas. No se debe usar para diagnóstico, para evaluar a terceros ni para tomar decisiones médicas.
 
@@ -16,7 +16,7 @@ En «Probar sin cámara», elige uno de los dos rostros. Las señales artificial
 
 ## Máscara de pulso
 
-Al elegir un rostro verás una máscara translúcida en las mejillas y la frente. Cuando hay una lectura en directo, las zonas aceptadas se iluminan al detectar un pico óptico y recuperan su tono de base. La confirmación del pico introduce un pequeño retraso y el movimiento puede alterar la señal. El efecto se detiene con «Última válida» y no influye en el cálculo de las ppm.
+Al elegir un rostro verás una máscara translúcida de color rojo coral en las mejillas y la frente. Cuando hay una lectura en directo, las zonas aceptadas se iluminan al detectar un pico óptico y recuperan su tono de base. La confirmación del pico introduce un pequeño retraso y el movimiento puede alterar la señal. El efecto se detiene con «Última válida» y no influye en el cálculo de las ppm.
 
 Para ocultar las marcas, abre **Ajustes de cámara** y desactiva **Mostrar las zonas de medición**. Si el navegador comunica que prefieres reducir el movimiento, la máscara conserva un tono fijo.
 

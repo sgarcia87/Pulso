@@ -86,7 +86,7 @@ final class Acquisition {
         let maxGap=zip(frames,frames.dropFirst()).map{$1.time-$0.time}.max() ?? 0
         let bg=frames.filter{$0.background != nil}.count
         return """
-        Pulso 0.12 · \(outcome)
+        Pulso 0.13 · \(outcome)
         Última lectura del tramo\(age.isEmpty ? " pendiente":age)
         \(frames.count) muestras en 12 s · \(state.fps) fps · intervalo máximo \(Int((1000*maxGap).rounded())) ms
         Zonas útiles (mejillas y frente) \(usable.joined(separator:" / ")) · fondo \(100*bg/frames.count)%
@@ -261,7 +261,7 @@ final class Acquisition {
             }
             lightLevel=data.brightness
             reset(message,bright ? "Aparta la luz directa y usa luz suave de frente." : "Ilumina ambas mejillas y evita el contraluz.")
-            state.diagnostic="Pulso 0.12 · \(message) · \(state.mask.nonzeroBitCount)/3 zonas útiles · reflejos \(Int((data.highlights*100).rounded()))%"
+            state.diagnostic="Pulso 0.13 · \(message) · \(state.mask.nonzeroBitCount)/3 zonas útiles · reflejos \(Int((data.highlights*100).rounded()))%"
             return
         }
         if lightPause {
