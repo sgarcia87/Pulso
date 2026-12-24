@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export CLANG_MODULE_CACHE_PATH="${SWIFT_MODULECACHE_PATH:-${TMPDIR:-/tmp}/PulsoModules}"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/Signal.swift Tests/SignalTests.swift -o "$tmp/signal"
+"$tmp/signal"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,PulseVariation,Respiration,FaceSelection,Capture}.swift Tests/CaptureTests.swift -o "$tmp/capture"
+"$tmp/capture"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Journal}.swift Tests/JournalTests.swift -o "$tmp/session"
+"$tmp/session"
+swiftc -target arm64-apple-macosx14.0 -module-cache-path "$CLANG_MODULE_CACHE_PATH" Sources/{Art,BreathView,FaceSelection,Capture,Dashboard,Respiration,Journal,VariationView,Optics,PulseVariation,Session,Sheets,Signal}.swift Tests/SessionTests.swift -o "$tmp/monitor"
+"$tmp/monitor"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,PulseVariation}.swift Tests/PulseVariationTests.swift -o "$tmp/variation"
+"$tmp/variation"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,Respiration}.swift Tests/RespirationTests.swift -o "$tmp/respiration"
+"$tmp/respiration"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,PulseVariation,Respiration,FaceSelection,Capture}.swift Tests/MotionTests.swift -o "$tmp/motion"
+"$tmp/motion"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,PulseVariation,Respiration,FaceSelection,Capture}.swift Tests/RobustnessTests.swift -o "$tmp/robust"
+"$tmp/robust"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/Signal.swift Tests/ResponseTests.swift -o "$tmp/response"
+"$tmp/response"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,PulseVariation,Respiration,FaceSelection,Capture}.swift Tests/SelectionTests.swift -o "$tmp/selection"
+"$tmp/selection"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,PulseVariation,Respiration,FaceSelection,Capture}.swift Tests/ExposureTests.swift -o "$tmp/exposure"
+"$tmp/exposure"
+swiftc -module-cache-path "$CLANG_MODULE_CACHE_PATH" -O Sources/{Signal,Optics,PulseVariation,Respiration,FaceSelection,Capture}.swift Tests/ContinuityTests.swift -o "$tmp/continuity"
+"$tmp/continuity"
+"$tmp/motion" --adaptive

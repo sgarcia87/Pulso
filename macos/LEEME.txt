@@ -1,0 +1,146 @@
+PULSO 0.11
+Para Mac con chip de Apple y macOS 14 o posterior
+
+1. Abre «Pulso» desde el buscador de aplicaciones del Mac. Verás
+   «Versión 0.11» en la cabecera. La cámara empieza apagada.
+   Si ya tienes la app actualizada, guarda el ZIP como copia de seguridad.
+   Para instalarla en otro Mac, descomprime el ZIP y mueve «Pulso.app»
+   a Aplicaciones. Mantén una sola copia descomprimida.
+
+2. Pulsa «Iniciar medición». Si macOS lo solicita, permite usar la cámara.
+   Usa luz frontal suave y uniforme. Centra la cara, deja las mejillas y la
+   frente a la vista. Encuadra también la parte alta del pecho.
+
+3. La barra se llena al reunir 12 segundos de imagen estable. A partir de
+   ahí se comprueba la señal cada segundo. Para mostrar las ppm tienen que
+   coincidir al menos dos zonas. Cuando la señal es débil, Pulso prueba
+   también el contraste de color y un tramo de hasta 18 segundos. Con una
+   referencia reciente puede usar 7 segundos para seguir cambios rápidos.
+
+4. Activa «Ventana mini» para ver las ppm por encima de otras aplicaciones.
+   Puedes arrastrarla. Cambiar de aplicación o cerrar solo la mini deja la
+   cámara activa. Para apagarla, usa «Detener» en cualquiera de las ventanas.
+   Minimizar la ventana principal, ocultar la app, poner la pantalla en
+   reposo o salir también detiene la medición.
+
+ENCUADRE DE LA CÁMARA
+
+• La imagen siempre muestra el plano completo. Los indicadores del rostro
+  y de la respiración siguen el movimiento sin desplazar el encuadre.
+• Para ajustar cuánto se ve de tu cara y de tu pecho, cambia la distancia
+  a la cámara antes de empezar.
+
+SI APARECE «ÚLTIMA VÁLIDA»
+
+• La cifra gris es la última estimación aceptada. Debajo verás su antigüedad.
+  Pulso vuelve a comprobar la señal cada segundo. No hace falta reiniciar.
+• Tras una pausa, si coinciden frente y mejillas, la app puede recuperar
+  la lectura con los últimos 6 segundos de vídeo. Un destello breve ya no
+  obliga siempre a reunir otros 12 segundos desde cero.
+• Si el aviso se repite, pulsa «Copiar diagnóstico» mientras las ppm
+  estén grises. El resumen incluye la duración del corte y los últimos
+  motivos de rechazo. Al detener la cámara sigue disponible el último
+  informe técnico.
+
+SI LA BARRA SE COMPLETA Y SIGUEN SIN APARECER LAS PPM
+
+• Mira el aviso bajo la imagen. Si hay reflejos, aparta la linterna y
+  prueba con luz repartida sobre las dos mejillas. Si las zonas no
+  coinciden, mantén la cara de frente y evita hablar unos segundos.
+• Prueba durante 20 a 30 segundos sin reiniciar. Los fotogramas por
+  segundo (fps) indican cuántas imágenes se procesan. Las zonas visibles
+  indican en cuántas se puede medir el color en este instante.
+• Si el problema continúa, pulsa «Copiar diagnóstico». Puedes hacerlo
+  durante la medición o después de detenerla. Copia al portapapeles
+  el último resumen técnico, sin imágenes, pulsaciones ni respiración.
+  Puedes leerlo antes de compartirlo. La app no lo envía a nadie.
+
+ELEGIR UN ROSTRO
+
+• Si al empezar hay una sola cara, Pulso la sigue automáticamente. Con
+  varias, haz clic dentro del recuadro de la persona que quieras medir.
+  Hazlo con su permiso. El borde verde con una marca indica la selección.
+• Si aparece alguien más, la medición continúa en la misma persona mientras
+  se distinga su trayectoria. El orden de las caras puede cambiar.
+• Para medir a otra persona, pulsa «Cambiar rostro» y elige su recuadro.
+  Pulso empieza una sesión nueva y conserva en el historial las lecturas
+  anteriores hasta que salgas. «Cancelar» mantiene la selección actual.
+• Si dos caras se superponen o la elegida desaparece, Pulso puede pedirte
+  que la elijas otra vez. Separa las caras y haz clic en la correcta. La
+  app sigue posiciones en la imagen y no reconoce identidades. Comprueba
+  la marca verde tras cada cruce. Una sustitución en el mismo sitio puede
+  pasar inadvertida.
+• Si usas «Elegir zona», marca la ropa de la persona seleccionada. Procura
+  que su pecho se vea separado del de los demás.
+
+MOVIMIENTO Y CALIDAD
+
+• Empieza de frente y con luz uniforme. Cuando veas las ppm, prueba a girar
+  un poco la cabeza o a cambiar suavemente de posición. Los tres óvalos
+  siguen el rostro. Un óvalo gris discontinuo indica una zona descartada.
+  El pulso puede seguir si las otras dos zonas coinciden.
+• En reposo, Pulso busca coincidencias entre zonas aunque la señal sea
+  débil. A veces espera una segunda estimación para confirmar el resultado.
+• Con un balanceo leve, comprueba si el movimiento y el cambio de color
+  de la piel siguen ritmos distintos. Si se confunden, la app retira
+  el dato actual. La cifra anterior queda en gris y se indica su
+  antigüedad. La gráfica no rellena el hueco con cifras nuevas.
+• Si solo se pierde el rostro unos instantes, la app intenta recuperar la
+  ventana anterior. Tras un desplazamiento amplio o una nueva selección,
+  necesita reunir otra vez 12 s de señal útil.
+• La PRV y la respiración tienen sus propios controles. Pueden tardar más
+  en volver que el pulso. Mover todo el torso, hablar o caminar dificulta
+  la estimación respiratoria.
+
+CÓMO MEDIR LA RESPIRACIÓN
+
+• Apoya el Mac sobre una mesa y procura que se vean la cara y el borde
+  de la camiseta. Respira con normalidad, sin hablar ni balancearte.
+• La app compara hasta diez zonas de la ropa y los hombros. El recuadro
+  azul indica cuál está siguiendo. La curva indica movimiento vertical.
+  Un movimiento solo se cuenta si se detecta un patrón repetido.
+• La primera estimación suele requerir entre 20 y 30 segundos de señal
+  útil. Si no aparece, lee el aviso bajo la curva. Un guion significa que
+  falta una lectura fiable, no que hayas dejado de respirar.
+• Si apenas hay movimiento o contraste, pulsa «Elegir zona» y haz clic en
+  un borde de la ropa, una costura o un dibujo que se mueva al respirar.
+  Hazlo en la banda azul debajo de tu cara. Aparecerá un recuadro. Si
+  queda mal colocado, pulsa «Cambiar zona». «Auto» recupera la búsqueda
+  automática. Cada cambio reinicia solo el cálculo de la respiración.
+• Si no se ve suficiente pecho, inclina un poco la pantalla o aléjate
+  de la cámara manteniendo la cara visible. Si la cifra es inestable,
+  comprueba que la franja azul no incluya las manos ni un objeto móvil.
+  El movimiento de la ropa, la postura y hablar pueden falsear el resultado.
+
+PULSO Y VARIABILIDAD
+
+Junto a las ppm verás el cambio respecto a 10 segundos antes si hay lecturas
+continuas. La curva verde superior muestra la señal óptica. La inferior
+muestra las ppm del último minuto. El mínimo, la media y el máximo incluyen toda la sesión.
+
+«Variabilidad · PRV» estima en milisegundos cuánto cambian los intervalos
+entre pulsos consecutivos. Necesita 30 segundos de señal estable y unos
+20 fotogramas por segundo. Si la cámara capta suficiente señal para las
+ppm pero no para la variabilidad, solo verás las ppm. Un guion indica
+que falta el dato. La curva de la PRV muestra el último minuto.
+
+Si te mueves demasiado, cambia la luz o se tapa la cara, el pulso puede
+quedar atenuado. La cifra gris corresponde a la última lectura válida y se
+indica su antigüedad. La gráfica deja un hueco y el seguimiento se reanuda
+solo cuando vuelve la señal. Si la cámara deja de enviar imágenes durante
+8 segundos, comprueba la conexión e inicia otra sesión.
+
+PRIVACIDAD Y LÍMITES
+
+El vídeo se procesa en tu Mac sin grabarse ni enviarse. Al detener la
+medición puedes abrir «Historial» y guardar el pulso en CSV. El historial
+se borra al salir y no incluye la PRV ni la respiración. Los archivos que exportes se
+conservan sin cifrar. Guárdalos en un lugar privado.
+
+Las estimaciones son experimentales y carecen de validación clínica. La luz,
+el movimiento y la calidad de la cámara pueden afectar a las cifras. No uses
+la aplicación para tomar decisiones médicas.
+
+La aplicación tiene firma local y carece de notarización de Apple. Si la
+copia descargada no se abre, puedes usar la versión compilada en tu Mac
+o compilar el código incluido siguiendo las instrucciones de TECNICA.md.

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f3f7f7">
+<meta name="description" content="Sigue tu pulso, variabilidad óptica y respiración con la cámara. El vídeo se procesa en tu dispositivo.">
+<title>Pulso · Monitor personal</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="brand"><svg viewBox="0 0 42 42" role="img" aria-label="Logo"><rect width="42" height="42" rx="13" fill="#087e73"/><path d="M5 22h7l4-11 7 21 5-15 3 5h6" stroke="#fff" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><h1>Pulso</h1></div>
+ <nav aria-label="Herramientas">
+ <button id="mini" title="Vista mini" aria-label="Vista mini" aria-pressed="false"><i data-i="mini"></i><span>Vista mini</span></button>
+ <button id="history" title="Historial de esta página" aria-label="Historial"><i data-i="history"></i><span>Historial</span><b id="historyCount" hidden></b></button>
+ <span class="rule"></span>
+ <button id="help" class="iconBtn" title="Cómo funciona" aria-label="Cómo funciona"><i data-i="help"></i></button>
+ <button id="settings" class="iconBtn" title="Ajustes de cámara" aria-label="Ajustes de cámara"><i data-i="settings"></i></button>
+ </nav>
+</div></header>
+<main class="wrap">
+ <section class="layout" aria-label="Medición">
+ <div class="monitor" id="monitor">
+  <div class="picture idle" id="picture">
+   <canvas id="portrait" width="1300" height="860" aria-hidden="true"></canvas>
+   <div id="liveView" hidden><video id="source" playsinline webkit-playsinline muted autoplay aria-hidden="true"></video></div>
+   <canvas id="feed" hidden aria-label="Vista de la cámara"></canvas>
+   <div id="targets" aria-label="Rostros disponibles"></div>
+   <div class="toplayer">
+    <span class="badge" id="camStatus"><i data-i="videoOff"></i>Cámara apagada</span>
+    <button id="choose" hidden>Cambiar rostro</button>
+    <button id="expand" class="glass" aria-label="Ver cámara a pantalla completa" title="Ver cámara a pantalla completa"><i data-i="expand"></i></button>
+   </div>
+   <div class="hint" id="hint" aria-live="polite">Centra el rostro y deja el pecho visible</div>
+   <button id="flip" class="glass" aria-label="Cambiar cámara" title="Cambiar cámara" hidden><i data-i="flip"></i></button>
+  </div>
+  <div class="checks"><span id="checkFace"><i data-i="face"></i>Rostro</span><span id="checkLight"><i data-i="sun"></i>Luz</span><span id="checkSteady"><i data-i="steady"></i>Estabilidad</span></div>
+ </div>
+ <article class="card results">
+  <div class="row heading"><h2><i class="coral" data-i="heart"></i>Pulso</h2><span class="elapsed"><i data-i="clock"></i><time id="elapsed">00:00</time></span></div>
+  <div class="measure"><span id="bpm">--</span><span class="unit">ppm</span><span id="status">Sin iniciar</span></div>
+  <div class="wave">
+   <canvas id="signal" aria-label="Señal óptica reciente"></canvas>
+   <div id="progress"><div></div></div>
+  </div>
+  <div class="row caption"><span id="quality">Señal óptica</span><button class="textBtn" id="diagnose" hidden>Copiar diagnóstico</button><span id="change"></span></div>
+  <div class="secondary">
+    <div><h3><i class="blue" data-i="lungs"></i>Respiración</h3>
+     <div class="reading"><strong id="breath">--</strong> <span>resp/min</span></div>
+     <div class="detail"><span id="breathState">Movimiento del pecho</span><button id="setArea" hidden class="textBtn">Elegir zona</button></div>
+    </div>
+    <div><h3><i class="purple" data-i="wave"></i>Variabilidad <button class="info" id="prvHelp" aria-label="Información sobre la variabilidad"><i data-i="info"></i></button></h3>
+     <div class="reading"><strong id="prv">--</strong> <span>ms</span></div>
+     <div class="detail" id="prvState">PRV · 30 s de señal</div>
+    </div>
+  </div>
+  <button id="toggle" class="primary"><i data-i="video"></i><span>Iniciar medición</span></button>
+  <button id="demo" class="textBtn"><i data-i="play"></i>Probar sin cámara</button>
+ </article>
+ </section>
+ <div class="charts">
+ <section class="card trend" aria-labelledby="trendTitle">
+  <div class="row trendHeader">
+   <h2 id="trendTitle"><i data-i="chart"></i><span class="longTitle">Evolución del pulso</span><span class="shortTitle">Pulso</span></h2>
+   <div class="segments" role="group" aria-label="Duración de la gráfica"><button data-range="60" aria-pressed="true">1 min</button><button data-range="300" aria-pressed="false">5 min</button><button data-range="0" aria-pressed="false">Sesión</button></div>
+   <select id="rangeMobile" aria-label="Duración de la gráfica de pulso"><option value="60">1 min</option><option value="300">5 min</option><option value="0">Sesión</option></select>
+  </div>
+  <div class="plot">
+   <div class="plotInner"><canvas id="trend" aria-label="Pulsaciones por minuto a lo largo de la sesión"></canvas><div id="empty">Esperando pulso</div><div id="tool" hidden></div></div>
+   <div class="stats">
+    <div><span>Mínimo</span><b id="min">--</b></div>
+    <div><span>Media</span><b id="avg">--</b></div>
+    <div><span>Máximo</span><b id="max">--</b></div>
+   </div>
+  </div>
+ </section>
+ <section class="card respiration" aria-labelledby="motionTitle">
+  <div class="row motionHeader">
+   <h2 id="motionTitle"><i class="blue" data-i="lungs"></i><span class="longTitle">Movimiento respiratorio</span><span class="shortTitle">Respiración</span></h2>
+   <span id="motionNote">Últimos 12 s</span>
+  </div>
+  <div class="motionPlot">
+   <canvas id="breathPlot" role="img" aria-label="Movimiento vertical de la zona del pecho en los últimos doce segundos"></canvas>
+   <span id="motionEmpty">Esperando movimiento</span>
+  </div>
+  <div class="motionAxis" aria-hidden="true"><span>−12 s</span><span>−9 s</span><span>−6 s</span><span>−3 s</span><span>Ahora</span></div>
+ </section>
+ </div>
+ <footer><span><i data-i="shield"></i>El vídeo se procesa en tu dispositivo</span><span>Pulso 1.3 · Uso personal · Sin validación clínica</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalTitle">
+ <div class="row modalHead"><h2 id="modalTitle"></h2><button class="iconBtn" id="close" aria-label="Cerrar"><i data-i="x"></i></button></div>
+ <div id="content"></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<script src="engine.js"></script>
+<script src="camera.js"></script>
+<script src="capture.js"></script>
+<script src="demo.js"></script>
+<script src="detector.js"></script>
+<script src="display.js"></script>
+<script src="app.js"></script>
+</body></html>

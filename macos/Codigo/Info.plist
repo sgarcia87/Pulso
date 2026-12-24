@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Pulso</string>
+<key>CFBundleDisplayName</key><string>Pulso</string>
+<key>CFBundleIdentifier</key><string>local.sergigm.pulsofacial.continuo</string>
+<key>CFBundleDevelopmentRegion</key><string>es</string>
+<key>CFBundleExecutable</key><string>Pulso</string>
+<key>CFBundleIconFile</key><string>Pulso.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>0.11.0</string>
+<key>CFBundleVersion</key><string>12</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSCameraUsageDescription</key><string>Pulso usa la cámara para estimar tu pulso y su variabilidad a partir del rostro y estimar la respiración con el movimiento del pecho. Procesa el vídeo en tu Mac sin grabarlo ni enviarlo.</string>
+<key>NSPrincipalClass</key><string>NSApplication</string>
+<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+</dict></plist>
